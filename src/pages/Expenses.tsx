@@ -124,7 +124,7 @@ const Expenses = () => {
     if (error) {
       devLog.error('Error fetching expenses:', error);
       toast({
-        title: "Erreur",
+        title: t('common.error'),
         description: "Impossible de charger les dépenses",
         variant: "destructive",
       });
@@ -162,20 +162,21 @@ const Expenses = () => {
           category: formData.category,
           amount: parseFloat(formData.amount),
           description: formData.description,
+          vehicle_id: formData.vehicle_id || null,
         })
         .eq("id", editingExpense.id);
 
       if (error) {
         devLog.error('Error updating expense:', error);
         toast({
-          title: "Erreur",
+          title: t('common.error'),
           description: "Impossible de modifier la dépense",
           variant: "destructive",
         });
       } else {
         toast({
-          title: "Succès",
-          description: "Dépense modifiée avec succès",
+          title: t('common.success'),
+          description: t('expenses.expenseUpdated'),
         });
         fetchExpenses();
         handleCloseDialog();
@@ -187,19 +188,20 @@ const Expenses = () => {
         category: formData.category,
         amount: parseFloat(formData.amount),
         description: formData.description,
+        vehicle_id: formData.vehicle_id || null,
       });
 
       if (error) {
         devLog.error('Error creating expense:', error);
         toast({
-          title: "Erreur",
+          title: t('common.error'),
           description: "Impossible d'ajouter la dépense",
           variant: "destructive",
         });
       } else {
         toast({
-          title: "Succès",
-          description: "Dépense ajoutée avec succès",
+          title: t('common.success'),
+          description: t('expenses.expenseAdded'),
         });
         fetchExpenses();
         handleCloseDialog();
@@ -215,14 +217,14 @@ const Expenses = () => {
     if (error) {
       devLog.error('Error deleting expense:', error);
       toast({
-        title: "Erreur",
+        title: t('common.error'),
         description: "Impossible de supprimer la dépense",
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Succès",
-        description: "Dépense supprimée avec succès",
+        title: t('common.success'),
+        description: t('expenses.expenseDeleted'),
       });
       fetchExpenses();
     }
@@ -279,145 +281,209 @@ const Expenses = () => {
     );
   }
 
+  const handleExportPDF = () => {
+    const range = getDateRangeForPeriod(periodFilter, startDate, endDate);
+    const data = formatExpenseForExport(expenses, vehicles, range);
+    exportToPDF(data, `depenses_${format(new Date(), 'yyyy-MM-dd')}`);
+  };
+
+  const handleExportCSV = () => {
+    const range = getDateRangeForPeriod(periodFilter, startDate, endDate);
+    const data = formatExpenseForExport(expenses, vehicles, range);
+    exportToCSV(data, `depenses_${format(new Date(), 'yyyy-MM-dd')}`);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Dépenses</h1>
-          <p className="text-muted-foreground">Gérez vos dépenses professionnelles</p>
+          <h1 className="text-3xl font-bold text-foreground">{t('expenses.title')}</h1>
+          <p className="text-muted-foreground">{t('expenses.subtitle')}</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => { setEditingExpense(null); setErrors([]); }}>
-              <Plus className="mr-2 h-4 w-4" />
-              Ajouter une dépense
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {editingExpense ? "Modifier la dépense" : "Nouvelle dépense"}
-              </DialogTitle>
-            </DialogHeader>
-            {errors.length > 0 && (
-              <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                <ul className="list-inside list-disc space-y-1">
-                  {errors.map((error, index) => (
-                    <li key={index}>{error}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="date">Date</Label>
-                <Input
-                  id="date"
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="category">Catégorie</Label>
-                <Select
-                  value={formData.category}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, category: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fuel">Carburant</SelectItem>
-                    <SelectItem value="maintenance">Entretien</SelectItem>
-                    <SelectItem value="insurance">Assurance</SelectItem>
-                    <SelectItem value="parking">Stationnement</SelectItem>
-                    <SelectItem value="tolls">Péages</SelectItem>
-                    <SelectItem value="yango">Recharge Yango</SelectItem>
-                    <SelectItem value="other">Autre</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="amount">Montant (CFA)</Label>
-                <Input
-                  id="amount"
-                  type="number"
-                  step="1"
-                  placeholder="0"
-                  value={formData.amount}
-                  onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="description">Description (optionnel)</Label>
-                <Input
-                  id="description"
-                  placeholder="Détails de la dépense"
-                  value={formData.description}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  maxLength={500}
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button type="submit" className="flex-1">
-                  {editingExpense ? "Modifier" : "Ajouter"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleCloseDialog}
-                  className="flex-1"
-                >
-                  Annuler
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <ExportButtons 
+            onExportPDF={handleExportPDF}
+            onExportCSV={handleExportCSV}
+            disabled={expenses.length === 0}
+          />
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => { setEditingExpense(null); setErrors([]); }}>
+                <Plus className="mr-2 h-4 w-4" />
+                {t('expenses.addExpense')}
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  {editingExpense ? t('expenses.editExpense') : t('expenses.newExpense')}
+                </DialogTitle>
+              </DialogHeader>
+              {errors.length > 0 && (
+                <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                  <ul className="list-inside list-disc space-y-1">
+                    {errors.map((error, index) => (
+                      <li key={index}>{error}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="date">{t('common.date')}</Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="category">{t('expenses.category')}</Label>
+                  <Select
+                    value={formData.category}
+                    onValueChange={(value) =>
+                      setFormData({ ...formData, category: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fuel">{t('expenses.fuel')}</SelectItem>
+                      <SelectItem value="maintenance">{t('expenses.maintenance')}</SelectItem>
+                      <SelectItem value="insurance">{t('expenses.insurance')}</SelectItem>
+                      <SelectItem value="parking">{t('expenses.parking')}</SelectItem>
+                      <SelectItem value="tolls">{t('expenses.tolls')}</SelectItem>
+                      <SelectItem value="yango">{t('expenses.yango')}</SelectItem>
+                      <SelectItem value="other">{t('expenses.other')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="amount">{t('common.amount')} (CFA)</Label>
+                  <Input
+                    id="amount"
+                    type="number"
+                    step="1"
+                    placeholder="0"
+                    value={formData.amount}
+                    onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="description">{t('common.description')} (optionnel)</Label>
+                  <Input
+                    id="description"
+                    placeholder="Détails de la dépense"
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                    maxLength={500}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="vehicle">{t('common.vehicle')} (optionnel)</Label>
+                  <Select
+                    value={formData.vehicle_id || "none"}
+                    onValueChange={(value) =>
+                      setFormData({ ...formData, vehicle_id: value === "none" ? "" : value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('common.noVehicle')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{t('common.noVehicle')}</SelectItem>
+                      {vehicles.map((vehicle) => (
+                        <SelectItem key={vehicle.id} value={vehicle.id}>
+                          {vehicle.model} - {vehicle.plate_number}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit" className="flex-1">
+                    {editingExpense ? t('common.edit') : t('common.add')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCloseDialog}
+                    className="flex-1"
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Filtres</CardTitle>
+          <CardTitle>{t('common.filters')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div>
-              <Label htmlFor="startDate">Date de début</Label>
+              <Label>{t('common.period')}</Label>
+              <Select
+                value={periodFilter}
+                onValueChange={(value) => setPeriodFilter(value as PeriodFilter)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">{t('common.today')}</SelectItem>
+                  <SelectItem value="week">{t('common.thisWeek')}</SelectItem>
+                  <SelectItem value="month">{t('common.thisMonth')}</SelectItem>
+                  <SelectItem value="year">{t('common.thisYear')}</SelectItem>
+                  <SelectItem value="custom">{t('common.custom')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="startDate">{t('common.startDate')}</Label>
               <Input
                 id="startDate"
                 type="date"
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setPeriodFilter('custom');
+                }}
               />
             </div>
             <div>
-              <Label htmlFor="endDate">Date de fin</Label>
+              <Label htmlFor="endDate">{t('common.endDate')}</Label>
               <Input
                 id="endDate"
                 type="date"
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setPeriodFilter('custom');
+                }}
               />
             </div>
             <div>
-              <Label htmlFor="vehicleFilter">Véhicule</Label>
+              <Label htmlFor="vehicleFilter">{t('common.vehicle')}</Label>
               <Select
                 value={vehicleFilter || "all"}
                 onValueChange={(value) => setVehicleFilter(value === "all" ? "" : value)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Tous les véhicules" />
+                  <SelectValue placeholder={t('common.allVehicles')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les véhicules</SelectItem>
+                  <SelectItem value="all">{t('common.allVehicles')}</SelectItem>
                   {vehicles.map((vehicle) => (
                     <SelectItem key={vehicle.id} value={vehicle.id}>
                       {vehicle.model} - {vehicle.plate_number}
@@ -430,12 +496,11 @@ const Expenses = () => {
               <Button
                 variant="outline"
                 onClick={() => {
-                  setStartDate('');
-                  setEndDate('');
+                  setPeriodFilter('month');
                   setVehicleFilter('');
                 }}
               >
-                Réinitialiser
+                {t('common.reset')}
               </Button>
             </div>
           </div>
@@ -446,7 +511,7 @@ const Expenses = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total des dépenses
+              {t('expenses.totalExpenses')}
             </CardTitle>
             <TrendingDown className="h-4 w-4 text-destructive" />
           </CardHeader>
@@ -455,7 +520,7 @@ const Expenses = () => {
               {totalAmount.toFixed(0)} CFA
             </div>
             <p className="text-xs text-muted-foreground">
-              {expenses.length} dépenses enregistrées
+              {expenses.length} {t('expenses.expensesRecorded')}
             </p>
           </CardContent>
         </Card>
@@ -476,7 +541,7 @@ const Expenses = () => {
                   {amount.toFixed(0)} CFA
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {totalAmount > 0 ? ((amount / totalAmount) * 100).toFixed(0) : 0}% du total
+                  {totalAmount > 0 ? ((amount / totalAmount) * 100).toFixed(0) : 0}% {t('expenses.ofTotal')}
                 </p>
               </CardContent>
             </Card>
@@ -488,33 +553,37 @@ const Expenses = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Catégorie</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Montant</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t('common.date')}</TableHead>
+                <TableHead>{t('expenses.category')}</TableHead>
+                <TableHead>{t('common.vehicle')}</TableHead>
+                <TableHead>{t('common.description')}</TableHead>
+                <TableHead className="text-right">{t('common.amount')}</TableHead>
+                <TableHead className="text-right">{t('common.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {expenses.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground">
-                    Aucune dépense enregistrée
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                    {t('expenses.noExpenses')}
                   </TableCell>
                 </TableRow>
               ) : (
                 expenses.map((expense) => (
                   <TableRow key={expense.id}>
-                    <TableCell>{format(new Date(expense.date), "dd/MM/yyyy")}</TableCell>
-                    <TableCell className="capitalize">
-                      {categoryLabels[expense.category] || expense.category}
+                    <TableCell>
+                      {format(new Date(expense.date), "dd/MM/yyyy")}
                     </TableCell>
-                    <TableCell>{expense.description || "-"}</TableCell>
+                    <TableCell>{categoryLabels[expense.category] || expense.category}</TableCell>
+                    <TableCell>{getVehicleName(expense.vehicle_id)}</TableCell>
+                    <TableCell className="max-w-[200px] truncate">
+                      {expense.description || "-"}
+                    </TableCell>
                     <TableCell className="text-right font-medium text-destructive">
                       {Number(expense.amount).toFixed(0)} CFA
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -542,10 +611,10 @@ const Expenses = () => {
       <ConfirmDialog
         open={!!deleteId}
         onOpenChange={(open) => !open && setDeleteId(null)}
-        title="Supprimer la dépense"
-        description="Êtes-vous sûr de vouloir supprimer cette dépense ? Cette action est irréversible."
+        title={t('common.delete')}
+        description={t('expenses.deleteConfirm')}
         onConfirm={handleDelete}
-        confirmText="Supprimer"
+        confirmText={t('common.delete')}
       />
     </div>
   );

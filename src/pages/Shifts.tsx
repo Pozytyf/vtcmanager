@@ -185,7 +185,7 @@ const Shifts = () => {
         user_id: user?.id,
         amount: fuel,
         date: format(new Date(), "yyyy-MM-dd"),
-        category: "Carburant",
+        category: "fuel",
         description: `Carburant - Shift ${format(new Date(), "dd/MM/yyyy")}`,
       });
     }

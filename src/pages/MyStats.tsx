@@ -34,6 +34,7 @@ const MyStats = () => {
     const { data: shifts } = await supabase
       .from("shifts")
       .select("*")
+      .eq("user_id", user?.id)
       .eq("status", "completed")
       .gte("created_at", monthStart.toISOString());
 
