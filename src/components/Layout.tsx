@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { useUserRole } from "@/hooks/useUserRole";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Button } from "@/components/ui/button";
 import { Car, TrendingUp, TrendingDown, Wrench, BarChart3, LogOut, Menu, Sun, Moon, Users, Timer, PieChart, Settings, UserCircle } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -9,6 +10,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useEffect } from "react";
 import { AlertsBanner } from "@/components/AlertsBanner";
 import OfflineIndicator from "@/components/OfflineIndicator";
+import { useTranslation } from "react-i18next";
 
 interface LayoutProps {
   children: ReactNode;
@@ -21,6 +23,10 @@ const Layout = ({ children }: LayoutProps) => {
   const { isAdmin, isDriver, role } = useUserRole();
   const isMobile = useIsMobile();
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const { t } = useTranslation();
+
+  // Activate push notifications
+  usePushNotifications();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
@@ -37,28 +43,27 @@ const Layout = ({ children }: LayoutProps) => {
     document.documentElement.classList.toggle("dark", newTheme === "dark");
   };
 
-  // Menu items - original menu for all users
   const baseMenuItems = [
-    { icon: BarChart3, label: "Tableau de bord", path: "/" },
-    { icon: TrendingUp, label: "Recettes", path: "/incomes" },
-    { icon: TrendingDown, label: "Dépenses", path: "/expenses" },
-    { icon: Car, label: "Véhicules", path: "/vehicle" },
-    { icon: Users, label: "Conducteurs", path: "/drivers" },
-    { icon: Wrench, label: "Maintenance", path: "/maintenance" },
+    { icon: BarChart3, label: t('nav.dashboard'), path: "/" },
+    { icon: TrendingUp, label: t('nav.incomes'), path: "/incomes" },
+    { icon: TrendingDown, label: t('nav.expenses'), path: "/expenses" },
+    { icon: Car, label: t('nav.vehicles'), path: "/vehicle" },
+    { icon: Users, label: t('nav.drivers'), path: "/drivers" },
+    { icon: Wrench, label: t('nav.maintenance'), path: "/maintenance" },
   ];
 
-  // Additional menu items for new features
   const additionalItems = [
-    { icon: Timer, label: "Shifts", path: "/shifts" },
-    { icon: UserCircle, label: "Mon tableau de bord", path: "/driver-dashboard" },
-    { icon: PieChart, label: "Rentabilité", path: "/profitability", adminOnly: true },
+    { icon: Timer, label: t('nav.shifts'), path: "/shifts" },
+    { icon: UserCircle, label: t('nav.myDashboard'), path: "/driver-dashboard" },
+    { icon: PieChart, label: t('nav.profitability'), path: "/profitability", adminOnly: true },
   ];
 
-  // Combine all items, filtering admin-only if not admin
   const menuItems = [
     ...baseMenuItems,
     ...additionalItems.filter(item => !item.adminOnly || isAdmin),
   ];
+
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const NavContent = () => (
     <>
@@ -68,13 +73,16 @@ const Layout = ({ children }: LayoutProps) => {
         </div>
         <h1 className="text-lg font-bold text-foreground">VTC Manager</h1>
       </div>
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="flex-1 space-y-1 p-4 overflow-y-auto">
         {menuItems.map((item) => (
           <Button
             key={item.path}
             variant={location.pathname === item.path ? "secondary" : "ghost"}
             className="w-full justify-start gap-3"
-            onClick={() => navigate(item.path)}
+            onClick={() => {
+              navigate(item.path);
+              setSheetOpen(false);
+            }}
           >
             <item.icon className="h-5 w-5" />
             {item.label}
@@ -85,10 +93,13 @@ const Layout = ({ children }: LayoutProps) => {
         <Button
           variant={location.pathname === "/settings" ? "secondary" : "ghost"}
           className="w-full justify-start gap-3"
-          onClick={() => navigate("/settings")}
+          onClick={() => {
+            navigate("/settings");
+            setSheetOpen(false);
+          }}
         >
           <Settings className="h-5 w-5" />
-          Paramètres
+          {t('nav.settings')}
         </Button>
         <Button
           variant="ghost"
@@ -96,7 +107,7 @@ const Layout = ({ children }: LayoutProps) => {
           onClick={toggleTheme}
         >
           {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-          {theme === "light" ? "Mode sombre" : "Mode clair"}
+          {theme === "light" ? t('nav.darkMode') : t('nav.lightMode')}
         </Button>
         <Button
           variant="ghost"
@@ -104,7 +115,7 @@ const Layout = ({ children }: LayoutProps) => {
           onClick={signOut}
         >
           <LogOut className="h-5 w-5" />
-          Déconnexion
+          {t('nav.logout')}
         </Button>
       </div>
     </>
@@ -128,11 +139,11 @@ const Layout = ({ children }: LayoutProps) => {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Car className="h-5 w-5 text-primary-foreground" />
             </div>
-            <h1 className="text-lg font-bold">VTC Manager</h1>
+            <h1 className="text-lg font-bold">VTC</h1>
           </div>
           <div className="flex items-center gap-2">
             <AlertsBanner />
-            <Sheet>
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon">
                   <Menu className="h-6 w-6" />
@@ -150,13 +161,12 @@ const Layout = ({ children }: LayoutProps) => {
 
       {/* Main Content */}
       <main className={`flex-1 ${!isMobile ? "ml-64" : "mt-14"}`}>
-        {/* Desktop top bar with alerts */}
         {!isMobile && (
           <div className="sticky top-0 z-30 flex justify-end border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-6 py-3">
             <AlertsBanner />
           </div>
         )}
-        <div className="container mx-auto p-6">{children}</div>
+        <div className="mx-auto p-4 sm:p-6 max-w-7xl">{children}</div>
         <OfflineIndicator />
       </main>
     </div>
