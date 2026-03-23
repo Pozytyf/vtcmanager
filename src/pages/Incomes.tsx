@@ -124,8 +124,8 @@ const Incomes = () => {
     if (error) {
       devLog.error('Error fetching incomes:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de charger les recettes",
+        title: t('common.error'),
+        description: t('incomes.noIncomes'),
         variant: "destructive",
       });
     } else {
@@ -169,15 +169,12 @@ const Incomes = () => {
       if (error) {
         devLog.error('Error updating income:', error);
         toast({
-          title: "Erreur",
-          description: "Impossible de modifier la recette",
+          title: t('common.error'),
+          description: t('common.error'),
           variant: "destructive",
         });
       } else {
-        toast({
-          title: "Succès",
-          description: "Recette modifiée avec succès",
-        });
+        toast({ title: t('common.success'), description: t('incomes.incomeUpdated') });
         fetchIncomes();
         handleCloseDialog();
       }
@@ -194,15 +191,12 @@ const Incomes = () => {
       if (error) {
         devLog.error('Error creating income:', error);
         toast({
-          title: "Erreur",
-          description: "Impossible d'ajouter la recette",
+          title: t('common.error'),
+          description: t('common.error'),
           variant: "destructive",
         });
       } else {
-        toast({
-          title: "Succès",
-          description: "Recette ajoutée avec succès",
-        });
+        toast({ title: t('common.success'), description: t('incomes.incomeAdded') });
         fetchIncomes();
         handleCloseDialog();
       }
@@ -217,15 +211,12 @@ const Incomes = () => {
     if (error) {
       devLog.error('Error deleting income:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de supprimer la recette",
+        title: t('common.error'),
+        description: t('common.error'),
         variant: "destructive",
       });
     } else {
-      toast({
-        title: "Succès",
-        description: "Recette supprimée avec succès",
-      });
+      toast({ title: t('common.success'), description: t('incomes.incomeDeleted') });
       fetchIncomes();
     }
     setDeleteId(null);
