@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 
 export interface Alert {
   id: string;
-  type: "oil_change" | "insurance" | "inspection" | "license";
+  type: "oil_change" | "insurance" | "inspection" | "license" | "document";
   title: string;
   message: string;
   severity: "warning" | "error";
@@ -121,6 +121,29 @@ export const useAlerts = () => {
             message: `${driver.first_name} ${driver.last_name} - ${daysRemaining <= 0 ? "Expiré" : `${daysRemaining} jours restants`}`,
             severity: daysRemaining <= 7 ? "error" : "warning",
             driverId: driver.id,
+            daysRemaining,
+          });
+        }
+      }
+    });
+
+    // Check document expiry alerts
+    const { data: documents } = await supabase
+      .from("documents")
+      .select("id, name, doc_type, expiry_date, alert_days");
+
+    (documents || []).forEach((doc: any) => {
+      if (doc.expiry_date) {
+        const expiryDate = new Date(doc.expiry_date);
+        const daysRemaining = Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const alertThreshold = doc.alert_days || 30;
+        if (daysRemaining <= alertThreshold) {
+          alertsList.push({
+            id: `doc-${doc.id}`,
+            type: "document",
+            title: daysRemaining <= 0 ? "Document expiré" : "Document bientôt expiré",
+            message: `${doc.name} (${doc.doc_type}) - ${daysRemaining <= 0 ? "Expiré" : `${daysRemaining} jours restants`}`,
+            severity: daysRemaining <= 7 ? "error" : "warning",
             daysRemaining,
           });
         }
