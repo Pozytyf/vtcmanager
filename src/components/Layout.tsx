@@ -53,6 +53,7 @@ const Layout = ({ children }: LayoutProps) => {
     { icon: Wrench, label: t('nav.maintenance'), path: "/maintenance" },
     { icon: FileText, label: t('nav.invoices'), path: "/invoices" },
     { icon: FolderOpen, label: t('nav.documents'), path: "/documents" },
+  ];
 
   const additionalItems = [
     { icon: Timer, label: t('nav.shifts'), path: "/shifts" },
