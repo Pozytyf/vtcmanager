@@ -19,6 +19,8 @@ import MyStats from "./pages/MyStats";
 import Profitability from "./pages/Profitability";
 import Settings from "./pages/Settings";
 import DriverDashboard from "./pages/DriverDashboard";
+import Invoices from "./pages/Invoices";
+import Documents from "./pages/Documents";
 import Install from "./pages/Install";
 import NotFound from "./pages/NotFound";
 
@@ -150,6 +152,26 @@ const App = () => (
                 <ProtectedRoute>
                   <Layout>
                     <DriverDashboard />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/invoices"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Invoices />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/documents"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Documents />
                   </Layout>
                 </ProtectedRoute>
               }

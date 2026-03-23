@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Button } from "@/components/ui/button";
-import { Car, TrendingUp, TrendingDown, Wrench, BarChart3, LogOut, Menu, Sun, Moon, Users, Timer, PieChart, Settings, UserCircle, Globe } from "lucide-react";
+import { Car, TrendingUp, TrendingDown, Wrench, BarChart3, LogOut, Menu, Sun, Moon, Users, Timer, PieChart, Settings, UserCircle, Globe, FileText, FolderOpen } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useEffect } from "react";
@@ -51,7 +51,8 @@ const Layout = ({ children }: LayoutProps) => {
     { icon: Car, label: t('nav.vehicles'), path: "/vehicle" },
     { icon: Users, label: t('nav.drivers'), path: "/drivers" },
     { icon: Wrench, label: t('nav.maintenance'), path: "/maintenance" },
-  ];
+    { icon: FileText, label: t('nav.invoices'), path: "/invoices" },
+    { icon: FolderOpen, label: t('nav.documents'), path: "/documents" },
 
   const additionalItems = [
     { icon: Timer, label: t('nav.shifts'), path: "/shifts" },
