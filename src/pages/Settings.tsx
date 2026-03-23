@@ -216,11 +216,13 @@ const Settings = () => {
     );
   }
 
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-foreground">Paramètres</h1>
-        <p className="text-muted-foreground">Gérez votre profil et vos préférences</p>
+        <h1 className="text-3xl font-bold text-foreground">{t('settings.title')}</h1>
+        <p className="text-muted-foreground">{t('settings.subtitle')}</p>
       </div>
 
       {/* Profile Section */}
@@ -228,9 +230,9 @@ const Settings = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5" />
-            Informations personnelles
+            {t('settings.personalInfo')}
           </CardTitle>
-          <CardDescription>Mettez à jour votre profil et photo</CardDescription>
+          <CardDescription>{t('settings.personalInfoDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Avatar */}
@@ -262,9 +264,9 @@ const Settings = () => {
               </label>
             </div>
             <div className="space-y-1">
-              <p className="font-medium">Photo de profil</p>
+              <p className="font-medium">{t('settings.profilePhoto')}</p>
               <p className="text-sm text-muted-foreground">
-                JPG, PNG ou GIF. Max 2 Mo.
+                {t('settings.photoFormat')}
               </p>
             </div>
           </div>
@@ -274,19 +276,19 @@ const Settings = () => {
           {/* Form */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="first_name">Prénom</Label>
+              <Label htmlFor="first_name">{t('settings.firstName')}</Label>
               <Input
                 id="first_name"
-                placeholder="Votre prénom"
+                placeholder={t('settings.firstName')}
                 value={formData.first_name}
                 onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="last_name">Nom</Label>
+              <Label htmlFor="last_name">{t('settings.lastName')}</Label>
               <Input
                 id="last_name"
-                placeholder="Votre nom"
+                placeholder={t('settings.lastName')}
                 value={formData.last_name}
                 onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
               />
@@ -294,14 +296,14 @@ const Settings = () => {
           </div>
 
           <div className="space-y-2">
-            <Label>Email</Label>
+            <Label>{t('settings.email')}</Label>
             <Input value={user?.email || ""} disabled className="bg-muted" />
-            <p className="text-xs text-muted-foreground">L'email ne peut pas être modifié</p>
+            <p className="text-xs text-muted-foreground">{t('settings.emailReadOnly')}</p>
           </div>
 
           <Button onClick={handleSaveProfile} disabled={saving}>
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-            Enregistrer le profil
+            {t('settings.saveProfile')}
           </Button>
         </CardContent>
       </Card>
@@ -311,17 +313,17 @@ const Settings = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
-            Paramètres d'alertes
+            {t('settings.alertSettings')}
           </CardTitle>
-          <CardDescription>Configurez quand recevoir des alertes pour les échéances</CardDescription>
+          <CardDescription>{t('settings.alertSettingsDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Push notifications */}
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Notifications push</Label>
+              <Label>{t('settings.pushNotifications')}</Label>
               <p className="text-sm text-muted-foreground">
-                Recevoir des notifications dans le navigateur
+                {t('settings.pushNotificationsDesc')}
               </p>
             </div>
             <Switch
@@ -340,7 +342,7 @@ const Settings = () => {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="oil_days">Alerte vidange (jours avant)</Label>
+              <Label htmlFor="oil_days">{t('settings.oilChangeAlert')}</Label>
               <Input
                 id="oil_days"
                 type="number"
@@ -353,7 +355,7 @@ const Settings = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="insurance_days">Alerte assurance (jours avant)</Label>
+              <Label htmlFor="insurance_days">{t('settings.insuranceAlert')}</Label>
               <Input
                 id="insurance_days"
                 type="number"
@@ -366,7 +368,7 @@ const Settings = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inspection_days">Alerte contrôle technique (jours avant)</Label>
+              <Label htmlFor="inspection_days">{t('settings.inspectionAlert')}</Label>
               <Input
                 id="inspection_days"
                 type="number"
@@ -379,7 +381,7 @@ const Settings = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="license_days">Alerte permis (jours avant)</Label>
+              <Label htmlFor="license_days">{t('settings.licenseAlert')}</Label>
               <Input
                 id="license_days"
                 type="number"
@@ -395,7 +397,7 @@ const Settings = () => {
 
           <Button onClick={handleSaveAlertSettings} disabled={saving}>
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-            Enregistrer les paramètres
+            {t('settings.saveAlertSettings')}
           </Button>
         </CardContent>
       </Card>
@@ -405,9 +407,9 @@ const Settings = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5" />
-            Langue
+            {t('settings.language')}
           </CardTitle>
-          <CardDescription>Choisissez la langue de l'application</CardDescription>
+          <CardDescription>{t('settings.languageDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           <LanguageSelector />
