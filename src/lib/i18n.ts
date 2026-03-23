@@ -65,6 +65,8 @@ const resources = {
         myDashboard: 'Mon tableau de bord',
         darkMode: 'Mode sombre',
         lightMode: 'Mode clair',
+        invoices: 'Factures',
+        documents: 'Documents',
       },
       dashboard: {
         title: 'Tableau de bord',
@@ -428,6 +430,8 @@ const resources = {
         myDashboard: 'My Dashboard',
         darkMode: 'Dark mode',
         lightMode: 'Light mode',
+        invoices: 'Invoices',
+        documents: 'Documents',
       },
       dashboard: {
         title: 'Dashboard',
