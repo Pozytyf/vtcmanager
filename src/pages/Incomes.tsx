@@ -124,8 +124,8 @@ const Incomes = () => {
     if (error) {
       devLog.error('Error fetching incomes:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de charger les recettes",
+        title: t('common.error'),
+        description: t('incomes.noIncomes'),
         variant: "destructive",
       });
     } else {
@@ -169,15 +169,12 @@ const Incomes = () => {
       if (error) {
         devLog.error('Error updating income:', error);
         toast({
-          title: "Erreur",
-          description: "Impossible de modifier la recette",
+          title: t('common.error'),
+          description: t('common.error'),
           variant: "destructive",
         });
       } else {
-        toast({
-          title: "Succès",
-          description: "Recette modifiée avec succès",
-        });
+        toast({ title: t('common.success'), description: t('incomes.incomeUpdated') });
         fetchIncomes();
         handleCloseDialog();
       }
@@ -194,15 +191,12 @@ const Incomes = () => {
       if (error) {
         devLog.error('Error creating income:', error);
         toast({
-          title: "Erreur",
-          description: "Impossible d'ajouter la recette",
+          title: t('common.error'),
+          description: t('common.error'),
           variant: "destructive",
         });
       } else {
-        toast({
-          title: "Succès",
-          description: "Recette ajoutée avec succès",
-        });
+        toast({ title: t('common.success'), description: t('incomes.incomeAdded') });
         fetchIncomes();
         handleCloseDialog();
       }
@@ -217,15 +211,12 @@ const Incomes = () => {
     if (error) {
       devLog.error('Error deleting income:', error);
       toast({
-        title: "Erreur",
-        description: "Impossible de supprimer la recette",
+        title: t('common.error'),
+        description: t('common.error'),
         variant: "destructive",
       });
     } else {
-      toast({
-        title: "Succès",
-        description: "Recette supprimée avec succès",
-      });
+      toast({ title: t('common.success'), description: t('incomes.incomeDeleted') });
       fetchIncomes();
     }
     setDeleteId(null);
@@ -316,7 +307,7 @@ const Incomes = () => {
             )}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="date">Date</Label>
+                <Label htmlFor="date">{t('common.date')}</Label>
                 <Input
                   id="date"
                   type="date"
@@ -326,7 +317,7 @@ const Incomes = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="amount">Montant (CFA)</Label>
+                <Label htmlFor="amount">{t('common.amount')} (CFA)</Label>
                 <Input
                   id="amount"
                   type="number"
@@ -338,7 +329,7 @@ const Incomes = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="payment">Moyen de paiement</Label>
+                <Label htmlFor="payment">{t('incomes.paymentMethod')}</Label>
                 <Select
                   value={formData.payment_method}
                   onValueChange={(value) =>
@@ -349,25 +340,25 @@ const Incomes = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cash">Espèces</SelectItem>
-                    <SelectItem value="card">Carte bancaire</SelectItem>
-                    <SelectItem value="app">Application</SelectItem>
-                    <SelectItem value="other">Autre</SelectItem>
+                    <SelectItem value="cash">{t('incomes.cash')}</SelectItem>
+                    <SelectItem value="card">{t('incomes.card')}</SelectItem>
+                    <SelectItem value="app">{t('incomes.app')}</SelectItem>
+                    <SelectItem value="other">{t('incomes.other')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="notes">Notes (optionnel)</Label>
+                <Label htmlFor="notes">{t('common.notes')}</Label>
                 <Input
                   id="notes"
-                  placeholder="Informations complémentaires"
+                  placeholder={t('common.notes')}
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   maxLength={500}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="vehicle">Véhicule (optionnel)</Label>
+                <Label htmlFor="vehicle">{t('common.vehicle')}</Label>
                 <Select
                   value={formData.vehicle_id || "none"}
                   onValueChange={(value) =>
@@ -375,10 +366,10 @@ const Incomes = () => {
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner un véhicule" />
+                    <SelectValue placeholder={t('common.vehicle')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Aucun véhicule</SelectItem>
+                    <SelectItem value="none">{t('common.noVehicle')}</SelectItem>
                     {vehicles.map((vehicle) => (
                       <SelectItem key={vehicle.id} value={vehicle.id}>
                         {vehicle.model} - {vehicle.plate_number}
@@ -389,7 +380,7 @@ const Incomes = () => {
               </div>
               <div className="flex gap-2">
                 <Button type="submit" className="flex-1">
-                  {editingIncome ? "Modifier" : "Ajouter"}
+                  {editingIncome ? t('common.edit') : t('common.add')}
                 </Button>
                 <Button
                   type="button"
@@ -397,7 +388,7 @@ const Incomes = () => {
                   onClick={handleCloseDialog}
                   className="flex-1"
                 >
-                  Annuler
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -492,27 +483,27 @@ const Incomes = () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total des recettes
+              {t('incomes.totalIncomes')}
             </CardTitle>
             <TrendingUp className="h-4 w-4 text-accent" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-accent">{totalAmount.toFixed(0)} CFA</div>
-            <p className="text-xs text-muted-foreground">{incomes.length} courses enregistrées</p>
+            <p className="text-xs text-muted-foreground">{incomes.length} {t('incomes.ridesRecorded')}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Paiements
+              {t('incomes.payments')}
             </CardTitle>
             <TrendingUp className="h-4 w-4 text-secondary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-foreground">{incomes.length}</div>
             <p className="text-xs text-muted-foreground">
-              Moyenne: {incomes.length > 0 ? (totalAmount / incomes.length).toFixed(0) : "0"} CFA / course
+              {t('incomes.averagePerRide')}: {incomes.length > 0 ? (totalAmount / incomes.length).toFixed(0) : "0"} CFA
             </p>
           </CardContent>
         </Card>
@@ -523,19 +514,19 @@ const Incomes = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Montant</TableHead>
-                <TableHead>Véhicule</TableHead>
-                <TableHead>Paiement</TableHead>
-                <TableHead>Notes</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t('common.date')}</TableHead>
+                <TableHead className="text-right">{t('common.amount')}</TableHead>
+                <TableHead>{t('common.vehicle')}</TableHead>
+                <TableHead>{t('incomes.paymentMethod')}</TableHead>
+                <TableHead>{t('common.notes')}</TableHead>
+                <TableHead className="text-right">{t('common.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {incomes.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    Aucune recette enregistrée
+                    {t('incomes.noIncomes')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -577,10 +568,10 @@ const Incomes = () => {
       <ConfirmDialog
         open={!!deleteId}
         onOpenChange={(open) => !open && setDeleteId(null)}
-        title="Supprimer la recette"
-        description="Êtes-vous sûr de vouloir supprimer cette recette ? Cette action est irréversible."
+        title={t('common.delete')}
+        description={t('incomes.deleteConfirm')}
         onConfirm={handleDelete}
-        confirmText="Supprimer"
+        confirmText={t('common.delete')}
       />
     </div>
   );

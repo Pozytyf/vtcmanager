@@ -4,13 +4,14 @@ import { useAuth } from "@/lib/auth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Button } from "@/components/ui/button";
-import { Car, TrendingUp, TrendingDown, Wrench, BarChart3, LogOut, Menu, Sun, Moon, Users, Timer, PieChart, Settings, UserCircle } from "lucide-react";
+import { Car, TrendingUp, TrendingDown, Wrench, BarChart3, LogOut, Menu, Sun, Moon, Users, Timer, PieChart, Settings, UserCircle, Globe } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useEffect } from "react";
 import { AlertsBanner } from "@/components/AlertsBanner";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import { useTranslation } from "react-i18next";
+import { changeLanguage, getCurrentLanguage } from "@/lib/i18n";
 
 interface LayoutProps {
   children: ReactNode;
@@ -100,6 +101,17 @@ const Layout = ({ children }: LayoutProps) => {
         >
           <Settings className="h-5 w-5" />
           {t('nav.settings')}
+        </Button>
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-3"
+          onClick={() => {
+            const newLang = getCurrentLanguage() === 'fr' ? 'en' : 'fr';
+            changeLanguage(newLang);
+          }}
+        >
+          <Globe className="h-5 w-5" />
+          {getCurrentLanguage() === 'fr' ? '🇬🇧 English' : '🇫🇷 Français'}
         </Button>
         <Button
           variant="ghost"
