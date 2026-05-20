@@ -34,6 +34,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { incomeSchema, getValidationErrors, devLog } from "@/lib/validations";
 import { useTranslation } from "react-i18next";
 import { ExportButtons } from "@/components/ExportButtons";
+import { PageSEO } from "@/components/PageSEO";
 import { 
   exportToPDF, 
   exportToCSV, 
@@ -272,6 +273,11 @@ const Incomes = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('incomes.title')}
+        description="Gérez et suivez vos recettes VTC par période. Export PDF/CSV, filtres par véhicule et date."
+        path="/incomes"
+      />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">{t('incomes.title')}</h1>

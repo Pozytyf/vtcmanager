@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { format, differenceInDays } from "date-fns";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { PageSEO } from "@/components/PageSEO";
 
 interface Document {
   id: string;
@@ -189,6 +190,11 @@ const Documents = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('documents.title')}
+        description="Stockez vos documents VTC : carte grise, assurance, permis avec alertes d'expiration automatiques."
+        path="/documents"
+      />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('documents.title')}</h1>

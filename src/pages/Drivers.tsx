@@ -11,6 +11,7 @@ import { Plus, Edit, Trash2, User, Calendar, Phone, Mail, CreditCard, Car } from
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { driverSchema, getValidationErrors, devLog } from "@/lib/validations";
 import { useTranslation } from "react-i18next";
+import { PageSEO } from "@/components/PageSEO";
 
 interface Driver {
   id: string;
@@ -143,6 +144,11 @@ const Drivers = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('drivers.title')}
+        description="Gérez vos conducteurs VTC : permis, véhicules assignés et coordonnées en un seul endroit."
+        path="/drivers"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-2xl sm:text-3xl font-bold">{t('drivers.title')}</h1>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

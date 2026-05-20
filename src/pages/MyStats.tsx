@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { TrendingUp, MapPin, Timer, Target } from "lucide-react";
 import { format, startOfMonth, startOfWeek } from "date-fns";
 import { fr } from "date-fns/locale";
+import { PageSEO } from "@/components/PageSEO";
 
 const MyStats = () => {
   const { user } = useAuth();
@@ -69,6 +70,11 @@ const MyStats = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title="Ma Performance"
+        description="Analysez vos performances VTC : revenus du jour, kilomètres parcourus et objectifs personnels."
+        path="/my-stats"
+      />
       <div>
         <h1 className="text-3xl font-bold text-foreground">Ma Performance</h1>
         <p className="text-muted-foreground">Suivez vos résultats ce mois-ci</p>

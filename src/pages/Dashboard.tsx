@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useTranslation } from "react-i18next";
+import { PageSEO } from "@/components/PageSEO";
 
 interface ExpenseDetail {
   category: string;
@@ -289,6 +290,11 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('dashboard.title')}
+        description="Vue d'ensemble de votre activité VTC : recettes, dépenses, alertes et statistiques en temps réel."
+        path="/"
+      />
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('dashboard.title')}</h1>
         <p className="text-muted-foreground text-sm sm:text-base">{t('dashboard.subtitle')}</p>

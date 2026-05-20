@@ -22,6 +22,7 @@ import { format } from "date-fns";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { maintenanceSchema, getValidationErrors, devLog } from "@/lib/validations";
 import { useTranslation } from "react-i18next";
+import { PageSEO } from "@/components/PageSEO";
 
 interface MaintenanceItem {
   id: string;
@@ -157,6 +158,11 @@ const Maintenance = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('maintenance.title')}
+        description="Planifiez et suivez la maintenance de votre flotte VTC : vidanges, réparations et entretiens."
+        path="/maintenance"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('maintenance.title')}</h1>

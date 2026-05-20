@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { PageSEO } from "@/components/PageSEO";
 
 interface VehicleData {
   id: string;
@@ -186,6 +187,11 @@ const Vehicle = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('vehicles.title')}
+        description="Gérez votre flotte VTC : véhicules, kilométrage, assurances et contrôles techniques."
+        path="/vehicle"
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('vehicles.title')}</h1>

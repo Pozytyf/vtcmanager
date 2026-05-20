@@ -27,6 +27,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { PageSEO } from "@/components/PageSEO";
 
 interface DriverInfo {
   id: string;
@@ -196,6 +197,11 @@ const DriverDashboard = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title="Tableau de bord Chauffeur"
+        description="Tableau de bord chauffeur VTC : revenus du jour, shifts et statistiques personnelles."
+        path="/driver-dashboard"
+      />
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">

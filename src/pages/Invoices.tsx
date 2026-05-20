@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { PageSEO } from "@/components/PageSEO";
 import { generateInvoicePDF, generateInvoiceNumber, type InvoiceItem } from "@/lib/invoiceUtils";
 
 interface Invoice {
@@ -229,6 +230,11 @@ const Invoices = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('invoices.title')}
+        description="Créez et gérez vos factures professionnelles VTC. Export PDF pour vos clients entreprises."
+        path="/invoices"
+      />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('invoices.title')}</h1>

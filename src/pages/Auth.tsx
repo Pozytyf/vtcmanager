@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Car } from "lucide-react";
 import { signInSchema, signUpSchema, getValidationErrors } from "@/lib/validations";
+import { PageSEO } from "@/components/PageSEO";
 
 const Auth = () => {
   const [email, setEmail] = useState("");
@@ -89,6 +90,11 @@ const Auth = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
+      <PageSEO
+        title="Connexion"
+        description="Connexion et inscription à VTC Manager. Gérez votre activité VTC en toute simplicité."
+        path="/auth"
+      />
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="space-y-1 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary">

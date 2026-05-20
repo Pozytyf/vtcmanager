@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Download, Smartphone, CheckCircle, Wifi, WifiOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { PageSEO } from "@/components/PageSEO";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -61,6 +62,11 @@ const Install = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <PageSEO
+        title="Installation"
+        description="Installez VTC Manager sur votre appareil. Application PWA pour gérer votre activité VTC."
+        path="/install"
+      />
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-primary">
