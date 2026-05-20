@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { startOfDay, startOfWeek, startOfMonth, endOfDay, endOfWeek, endOfMonth, eachDayOfInterval, eachWeekOfInterval, format, addDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { PageSEO } from "@/components/PageSEO";
 
 type Period = 'day' | 'week' | 'month';
 
@@ -223,6 +224,10 @@ const VehicleStats = () => {
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
+      <PageSEO
+        title="Statistiques Véhicule"
+        description="Statistiques détaillées par véhicule VTC : revenus, coûts carburant et bénéfices."
+      />
       <Button
         variant="ghost"
         size="icon"
