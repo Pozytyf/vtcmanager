@@ -19,6 +19,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useTranslation } from "react-i18next";
+import { PageSEO } from "@/components/PageSEO";
 
 interface Shift {
   id: string;
@@ -161,6 +162,11 @@ const Shifts = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('shifts.title')}
+        description="Gérez vos shifts VTC : démarrage, clôture, revenus et kilométrage par course en temps réel."
+        path="/shifts"
+      />
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{t('shifts.title')}</h1>
         <p className="text-muted-foreground text-sm sm:text-base">{t('shifts.subtitle')}</p>

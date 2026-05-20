@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { User, Camera, Bell, Save, Loader2, Globe } from "lucide-react";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useTranslation } from "react-i18next";
+import { PageSEO } from "@/components/PageSEO";
 
 interface Profile {
   id: string;
@@ -220,6 +221,11 @@ const Settings = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('settings.title')}
+        description="Paramètres de votre compte VTC Manager : profil, alertes, langue et notifications push."
+        path="/settings"
+      />
       <div>
         <h1 className="text-3xl font-bold text-foreground">{t('settings.title')}</h1>
         <p className="text-muted-foreground">{t('settings.subtitle')}</p>
