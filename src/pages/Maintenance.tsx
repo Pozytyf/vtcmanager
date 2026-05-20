@@ -22,6 +22,7 @@ import { format } from "date-fns";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { maintenanceSchema, getValidationErrors, devLog } from "@/lib/validations";
 import { useTranslation } from "react-i18next";
+import { PageSEO } from "@/components/PageSEO";
 
 interface MaintenanceItem {
   id: string;

@@ -34,6 +34,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { expenseSchema, getValidationErrors, devLog } from "@/lib/validations";
 import { useTranslation } from "react-i18next";
 import { ExportButtons } from "@/components/ExportButtons";
+import { PageSEO } from "@/components/PageSEO";
 import { 
   exportToPDF, 
   exportToCSV, 
@@ -295,6 +296,11 @@ const Expenses = () => {
 
   return (
     <div className="space-y-6">
+      <PageSEO
+        title={t('expenses.title')}
+        description="Suivez vos dépenses VTC : carburant, entretien, assurance. Analysez vos coûts par catégorie."
+        path="/expenses"
+      />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">{t('expenses.title')}</h1>
