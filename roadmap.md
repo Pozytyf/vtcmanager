@@ -1,3 +1,3 @@
 # Roadmap
 
-- [ ] Envoyer tout le projet (code + config) vers un nouveau dépôt GitHub — en attente : nom du dépôt et compte GitHub à utiliser (l'utilisateur n'a plus accès au compte Pozytyf)
+- [ ] Envoyer tout le projet (code + config) vers https://github.com/Pozytyf/vtc-manager avec un jeton d'accès fine-grained (plus d'accès à l'ancienne connexion GitHub) — en attente du jeton
