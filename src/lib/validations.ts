@@ -17,6 +17,24 @@ export const signUpSchema = z.object({
   lastName: z.string().trim().max(100, "Maximum 100 caractères").optional(),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Email invalide").max(255, "Email trop long"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string()
+      .min(8, "Minimum 8 caractères")
+      .max(128, "Maximum 128 caractères")
+      .regex(/[A-Z]/, "Au moins une majuscule")
+      .regex(/[0-9]/, "Au moins un chiffre"),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Les mots de passe ne correspondent pas",
+    path: ["confirmPassword"],
+  });
+
 // Income validation
 export const incomeSchema = z.object({
   date: z.string().min(1, "Date requise"),
