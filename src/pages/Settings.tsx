@@ -33,6 +33,7 @@ interface AlertSettings {
 const Settings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -217,7 +218,6 @@ const Settings = () => {
     );
   }
 
-  const { t } = useTranslation();
 
   return (
     <div className="space-y-6">
