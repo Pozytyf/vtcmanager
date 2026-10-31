@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,7 @@ import { fr, enUS } from "date-fns/locale";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useTranslation } from "react-i18next";
 import { PageSEO } from "@/components/PageSEO";
+import { closeShift, type ClosureClient } from "@/lib/shiftClosure";
 
 interface Shift {
   id: string;
@@ -56,6 +57,8 @@ const Shifts = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<Shift | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
 
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [startMileage, setStartMileage] = useState("");
@@ -84,7 +87,8 @@ const Shifts = () => {
     if (isNaN(mileage) || mileage < 0) { toast({ title: t('common.error'), description: "Kilométrage invalide", variant: "destructive" }); return; }
     const { data, error } = await supabase.from("shifts").insert({ user_id: user?.id, vehicle_id: selectedVehicle, start_mileage: mileage, status: "active" }).select("*, vehicles(model, plate_number)").single();
     if (error) { toast({ title: t('common.error'), description: "Impossible de démarrer", variant: "destructive" }); return; }
-    await supabase.from("vehicles").update({ mileage }).eq("id", selectedVehicle);
+    const { error: vehicleError } = await supabase.from("vehicles").update({ mileage }).eq("id", selectedVehicle);
+    if (vehicleError) toast({ title: t('shifts.closeWarningTitle'), description: t('shifts.vehicleMileageNotUpdated'), variant: "destructive" });
     setActiveShift(data);
     setShifts(prev => [data, ...prev]);
     setStartDialogOpen(false);
@@ -93,28 +97,58 @@ const Shifts = () => {
   };
 
   const handleEndShift = async () => {
-    if (!activeShift || !endMileage || !totalRevenue) { toast({ title: t('common.error'), description: "Données requises", variant: "destructive" }); return; }
-    const mileage = parseInt(endMileage);
-    const revenue = parseFloat(totalRevenue);
-    const fuel = parseFloat(fuelCost) || 0;
-    if (isNaN(mileage) || mileage < activeShift.start_mileage) { toast({ title: t('common.error'), description: "Kilométrage invalide", variant: "destructive" }); return; }
+    if (closingRef.current) return; // double-click guard (state updates are async)
+    if (!activeShift || !endMileage || !totalRevenue || !user) { toast({ title: t('common.error'), description: "Données requises", variant: "destructive" }); return; }
+    const now = new Date();
+    closingRef.current = true;
+    setClosing(true);
+    try {
+      const outcome = await closeShift<Shift>(supabase as unknown as ClosureClient, {
+        shift: activeShift,
+        userId: user.id,
+        endMileage: Number(endMileage),
+        revenue: Number(totalRevenue),
+        fuel: fuelCost.trim() === "" ? 0 : Number(fuelCost),
+        notes: notes || null,
+        now,
+        day: format(now, "yyyy-MM-dd"),
+        dayLabel: format(now, "dd/MM/yyyy"),
+      });
 
-    const { data, error } = await supabase.from("shifts").update({
-      end_time: new Date().toISOString(), end_mileage: mileage, total_revenue: revenue, fuel_cost: fuel, notes: notes || null, status: "completed",
-    }).eq("id", activeShift.id).select("*, vehicles(model, plate_number)").single();
-    if (error) { toast({ title: t('common.error'), variant: "destructive" }); return; }
-
-    await supabase.from("vehicles").update({ mileage }).eq("id", activeShift.vehicle_id);
-    await supabase.from("incomes").insert({ user_id: user?.id, amount: revenue, date: format(new Date(), "yyyy-MM-dd"), payment_method: "Mixte", notes: `Shift - ${data.vehicles?.model || "Véhicule"}` });
-    if (fuel > 0) {
-      await supabase.from("expenses").insert({ user_id: user?.id, amount: fuel, date: format(new Date(), "yyyy-MM-dd"), category: "fuel", description: `Carburant - Shift ${format(new Date(), "dd/MM/yyyy")}` });
+      if (outcome.status === "closed") {
+        setActiveShift(null);
+        setShifts(prev => prev.map(s => s.id === outcome.shift.id ? outcome.shift : s));
+        setEndDialogOpen(false);
+        resetForm();
+        toast({ title: t('shifts.shiftEnded'), description: `${t('shifts.totalRevenue')}: ${Number(totalRevenue).toLocaleString()} CFA` });
+        if (outcome.warnings.includes("vehicle_mileage_not_updated")) {
+          toast({ title: t('shifts.closeWarningTitle'), description: t('shifts.vehicleMileageNotUpdated'), variant: "destructive" });
+        }
+        return;
+      }
+      if (outcome.status === "already_closed") {
+        setEndDialogOpen(false);
+        toast({ title: t('shifts.alreadyClosed') });
+        await fetchData();
+        return;
+      }
+      if (outcome.step === "validation") {
+        const key = outcome.reason === "invalid_mileage" ? "shifts.invalidMileage" : outcome.reason === "invalid_revenue" ? "shifts.invalidRevenue" : "shifts.invalidFuel";
+        toast({ title: t('common.error'), description: t(key), variant: "destructive" });
+        return;
+      }
+      console.error("Shift closure failed", outcome);
+      const stepKey = outcome.step === "income" ? "shifts.closeFailedIncome" : outcome.step === "expense" ? "shifts.closeFailedExpense" : "shifts.closeFailedShift";
+      toast({
+        title: t('shifts.closeFailedTitle'),
+        description: `${t(stepKey)} ${outcome.rolledBack ? t('shifts.closeRolledBack') : t('shifts.closeRollbackFailed')}`,
+        variant: "destructive",
+      });
+      await fetchData();
+    } finally {
+      closingRef.current = false;
+      setClosing(false);
     }
-
-    setActiveShift(null);
-    setShifts(prev => prev.map(s => s.id === data.id ? data : s));
-    setEndDialogOpen(false);
-    resetForm();
-    toast({ title: t('shifts.shiftEnded'), description: `${t('shifts.totalRevenue')}: ${revenue.toLocaleString()} CFA` });
   };
 
   const resetForm = () => { setSelectedVehicle(""); setStartMileage(""); setEndMileage(""); setTotalRevenue(""); setFuelCost(""); setNotes(""); };
@@ -272,7 +306,7 @@ const Shifts = () => {
             <div className="space-y-2"><Label>{t('shifts.totalRevenue')} *</Label><Input type="number" value={totalRevenue} onChange={(e) => setTotalRevenue(e.target.value)} /></div>
             <div className="space-y-2"><Label>{t('shifts.fuelCost')}</Label><Input type="number" value={fuelCost} onChange={(e) => setFuelCost(e.target.value)} /></div>
             <div className="space-y-2"><Label>{t('common.notes')}</Label><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-            <Button onClick={handleEndShift} className="w-full"><Square className="mr-2 h-4 w-4" />{t('shifts.endAndSave')}</Button>
+            <Button onClick={handleEndShift} disabled={closing} className="w-full"><Square className="mr-2 h-4 w-4" />{closing ? t('shifts.closing') : t('shifts.endAndSave')}</Button>
           </div>
         </DialogContent>
       </Dialog>
