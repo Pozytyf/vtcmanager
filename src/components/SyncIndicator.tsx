@@ -31,7 +31,7 @@ export function SyncIndicator() {
   }, [pendingCount]);
 
   const handleSync = async () => {
-    if (!isOnline || syncing) return;
+    if (!navigator.onLine || syncing) return;
     
     setSyncing(true);
     try {
