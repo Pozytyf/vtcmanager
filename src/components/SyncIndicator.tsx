@@ -16,10 +16,8 @@ export function SyncIndicator() {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      // Auto-sync when coming back online
-      if (pendingCount > 0) {
-        handleSync();
-      }
+      // Auto-sync when coming back online (the queue is read from storage)
+      handleSync();
     };
     const handleOffline = () => setIsOnline(false);
 
@@ -37,8 +35,9 @@ export function SyncIndicator() {
     
     setSyncing(true);
     try {
-      const synced = await syncPendingChanges();
-      if (synced && synced > 0) {
+      const result = await syncPendingChanges();
+      if (result.failed > 0) throw new Error("sync failed");
+      if (result.synced > 0) {
         toast({
           title: t('common.success'),
           description: t('offline.syncComplete'),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { WifiOff, RefreshCw, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePendingSync } from "@/hooks/useOfflineCache";
@@ -10,11 +10,43 @@ const OfflineIndicator = () => {
   const { pendingCount, syncPendingChanges } = usePendingSync();
   const { toast } = useToast();
 
+  const handleSync = useCallback(async () => {
+    setSyncing(true);
+    try {
+      const result = await syncPendingChanges();
+      if (result.synced > 0) {
+        toast({
+          title: "Synchronisation réussie",
+          description: `${result.synced} modification(s) synchronisée(s)`,
+        });
+      }
+      if (result.failed > 0) {
+        toast({
+          title: "Erreur de synchronisation",
+          description: `${result.failed} modification(s) n'ont pas pu être envoyées. Elles restent en attente et seront renvoyées automatiquement.`,
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Erreur de synchronisation",
+        description: "Les modifications restent en attente sur cet appareil.",
+        variant: "destructive",
+      });
+    } finally {
+      setSyncing(false);
+    }
+  }, [syncPendingChanges, toast]);
+
+  // Keep the latest handler for the window listeners (avoids a stale closure).
+  const handleSyncRef = useRef(handleSync);
+  handleSyncRef.current = handleSync;
+
   useEffect(() => {
     const handleOnline = () => {
       setIsOffline(false);
-      // Auto-sync when coming back online
-      handleSync();
+      // Auto-sync when coming back online; the queue is read from storage, not from a stale count.
+      handleSyncRef.current();
     };
     const handleOffline = () => setIsOffline(true);
 
@@ -27,27 +59,11 @@ const OfflineIndicator = () => {
     };
   }, []);
 
-  const handleSync = async () => {
-    if (pendingCount === 0) return;
-    
-    setSyncing(true);
-    try {
-      const syncedCount = await syncPendingChanges();
-      if (syncedCount && syncedCount > 0) {
-        toast({
-          title: "Synchronisation réussie",
-          description: `${syncedCount} modification(s) synchronisée(s)`,
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Erreur de synchronisation",
-        description: "Certaines modifications n'ont pas pu être synchronisées",
-        variant: "destructive",
-      });
-    }
-    setSyncing(false);
-  };
+  // Also retry when the page opens (or the account changes) with pending changes.
+  useEffect(() => {
+    if (navigator.onLine && pendingCount > 0) handleSyncRef.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncPendingChanges]);
 
   if (!isOffline && pendingCount === 0) return null;
 
