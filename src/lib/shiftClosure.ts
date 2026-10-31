@@ -140,7 +140,6 @@ export async function closeShift<S extends { id: string; vehicles?: { model?: st
         amount: input.revenue,
         date: input.day,
         payment_method: "Mixte",
-        vehicle_id: shift.vehicle_id,
         notes: `Shift - ${closed.vehicles?.model || "Véhicule"}`,
       })
       .select("id");
@@ -163,7 +162,6 @@ export async function closeShift<S extends { id: string; vehicles?: { model?: st
           amount: input.fuel,
           date: input.day,
           category: "fuel",
-          vehicle_id: shift.vehicle_id,
           description: `Carburant - Shift ${input.dayLabel}`,
         })
         .select("id");
