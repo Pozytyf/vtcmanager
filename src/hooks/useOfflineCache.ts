@@ -1,6 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import {
+  enqueueChange,
+  migrateLegacyQueue,
+  PENDING_CHANGED_EVENT,
+  readQueue,
+  syncQueue,
+  type PendingOperation,
+  type SyncableTable,
+  type SyncClient,
+  type SyncResult,
+} from "@/lib/offlineQueue";
 
 const CACHE_PREFIX = "vtc_cache_";
 const CACHE_EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
@@ -147,71 +158,54 @@ function clearOldCaches(): void {
   toRemove.forEach(entry => localStorage.removeItem(entry.key));
 }
 
-// Hook for syncing offline changes
+// Hook for syncing offline changes (see src/lib/offlineQueue.ts for the guarantees)
 export function usePendingSync() {
-  const [pendingCount, setPendingCount] = useState(0);
   const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const [pendingCount, setPendingCount] = useState(0);
+
+  const refreshCount = useCallback(() => {
+    setPendingCount(userId ? readQueue(window.localStorage, userId).length : 0);
+  }, [userId]);
 
   useEffect(() => {
-    const count = getPendingChangesCount();
-    setPendingCount(count);
-  }, []);
+    if (userId) migrateLegacyQueue(window.localStorage, userId);
+    refreshCount();
+    const onChange = () => refreshCount();
+    window.addEventListener(PENDING_CHANGED_EVENT, onChange);
+    window.addEventListener("storage", onChange);
+    return () => {
+      window.removeEventListener(PENDING_CHANGED_EVENT, onChange);
+      window.removeEventListener("storage", onChange);
+    };
+  }, [userId, refreshCount]);
 
-  const addPendingChange = (table: string, operation: "insert" | "update" | "delete", data: any) => {
-    const pending = getPendingChanges();
-    pending.push({
-      id: Date.now().toString(),
-      table,
-      operation,
-      data,
-      timestamp: Date.now(),
-      userId: user?.id,
-    });
-    localStorage.setItem(CACHE_PREFIX + "pending_changes", JSON.stringify(pending));
-    setPendingCount(pending.length);
-  };
+  const addPendingChange = useCallback(
+    (table: SyncableTable, operation: PendingOperation, data: Record<string, unknown>) => {
+      if (!userId) throw new Error("Not signed in");
+      const entry = enqueueChange(window.localStorage, userId, { table, operation, data });
+      window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
+      return entry;
+    },
+    [userId],
+  );
 
-  const syncPendingChanges = async () => {
-    if (!navigator.onLine) return;
-
-    const pending = getPendingChanges();
-    const synced: string[] = [];
-
-    for (const change of pending) {
-      try {
-        if (change.operation === "insert") {
-          await supabase.from(change.table).insert(change.data);
-        } else if (change.operation === "update") {
-          await supabase.from(change.table).update(change.data).eq("id", change.data.id);
-        } else if (change.operation === "delete") {
-          await supabase.from(change.table).delete().eq("id", change.data.id);
-        }
-        synced.push(change.id);
-      } catch (error) {
-        console.error("Failed to sync change:", error);
-      }
+  const syncPendingChanges = useCallback(async (): Promise<SyncResult> => {
+    const empty: SyncResult = { synced: 0, failed: 0, deferred: 0, remaining: 0, aborted: false };
+    if (!userId) return { ...empty, aborted: true };
+    if (!navigator.onLine) return { ...empty, remaining: readQueue(window.localStorage, userId).length, aborted: true };
+    try {
+      return await syncQueue({
+        client: supabase as unknown as SyncClient,
+        storage: window.localStorage,
+        userId,
+        getCurrentUserId: async () => (await supabase.auth.getSession()).data.session?.user.id ?? null,
+        isOnline: () => navigator.onLine,
+      });
+    } finally {
+      window.dispatchEvent(new Event(PENDING_CHANGED_EVENT));
     }
-
-    // Remove synced changes
-    const remaining = pending.filter(p => !synced.includes(p.id));
-    localStorage.setItem(CACHE_PREFIX + "pending_changes", JSON.stringify(remaining));
-    setPendingCount(remaining.length);
-
-    return synced.length;
-  };
+  }, [userId]);
 
   return { pendingCount, addPendingChange, syncPendingChanges };
-}
-
-function getPendingChanges(): any[] {
-  try {
-    const raw = localStorage.getItem(CACHE_PREFIX + "pending_changes");
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-function getPendingChangesCount(): number {
-  return getPendingChanges().length;
 }

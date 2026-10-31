@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, endOfYear, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { toCsv } from './csv';
 
 // Extend jsPDF type for autoTable
 declare module 'jspdf' {
@@ -53,7 +54,7 @@ interface ExportData {
 }
 
 export function exportToCSV(data: ExportData, filename: string): void {
-  const csvContent = [
+  const csvContent = toCsv([
     // Title and date range
     [data.title],
     [`Période: ${data.dateRange}`],
@@ -65,9 +66,7 @@ export function exportToCSV(data: ExportData, filename: string): void {
     [],
     // Total if provided
     ...(data.total !== undefined ? [[`Total: ${data.total} ${data.currency || 'CFA'}`]] : []),
-  ]
-    .map(row => row.map(cell => `"${cell}"`).join(','))
-    .join('\n');
+  ]);
 
   const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
   downloadBlob(blob, `${filename}.csv`);
