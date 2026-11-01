@@ -97,33 +97,28 @@ const Shifts = () => {
   };
 
   const handleEndShift = async () => {
-    if (closingRef.current) return; // double-click guard (state updates are async)
-    if (!activeShift || !endMileage || !totalRevenue || !user) { toast({ title: t('common.error'), description: "Données requises", variant: "destructive" }); return; }
-    const now = new Date();
+    if (closingRef.current) return; // double-click guard; the database also refuses a second closure
+    if (!activeShift || !endMileage || !totalRevenue || !user) { toast({ title: t('common.error'), description: t('shifts.requiredFields'), variant: "destructive" }); return; }
     closingRef.current = true;
     setClosing(true);
     try {
-      const outcome = await closeShift<Shift>(supabase as unknown as ClosureClient, {
+      const outcome = await closeShift(supabase as unknown as ClosureClient, {
         shift: activeShift,
-        userId: user.id,
         endMileage: Number(endMileage),
         revenue: Number(totalRevenue),
         fuel: fuelCost.trim() === "" ? 0 : Number(fuelCost),
         notes: notes || null,
-        now,
-        day: format(now, "yyyy-MM-dd"),
-        dayLabel: format(now, "dd/MM/yyyy"),
+        day: format(new Date(), "yyyy-MM-dd"),
       });
 
       if (outcome.status === "closed") {
-        setActiveShift(null);
-        setShifts(prev => prev.map(s => s.id === outcome.shift.id ? outcome.shift : s));
         setEndDialogOpen(false);
         resetForm();
         toast({ title: t('shifts.shiftEnded'), description: `${t('shifts.totalRevenue')}: ${Number(totalRevenue).toLocaleString()} CFA` });
-        if (outcome.warnings.includes("vehicle_mileage_not_updated")) {
+        if (!outcome.vehicleUpdated) {
           toast({ title: t('shifts.closeWarningTitle'), description: t('shifts.vehicleMileageNotUpdated'), variant: "destructive" });
         }
+        await fetchData();
         return;
       }
       if (outcome.status === "already_closed") {
@@ -132,16 +127,16 @@ const Shifts = () => {
         await fetchData();
         return;
       }
-      if (outcome.step === "validation") {
-        const key = outcome.reason === "invalid_mileage" ? "shifts.invalidMileage" : outcome.reason === "invalid_revenue" ? "shifts.invalidRevenue" : "shifts.invalidFuel";
+      if (outcome.step === "validation" || (outcome.step === "server" && outcome.reason.startsWith("invalid_"))) {
+        const reason = outcome.reason;
+        const key = reason === "invalid_mileage" ? "shifts.invalidMileage" : reason === "invalid_revenue" ? "shifts.invalidRevenue" : "shifts.invalidFuel";
         toast({ title: t('common.error'), description: t(key), variant: "destructive" });
         return;
       }
       console.error("Shift closure failed", outcome);
-      const stepKey = outcome.step === "income" ? "shifts.closeFailedIncome" : outcome.step === "expense" ? "shifts.closeFailedExpense" : "shifts.closeFailedShift";
       toast({
         title: t('shifts.closeFailedTitle'),
-        description: `${t(stepKey)} ${outcome.rolledBack ? t('shifts.closeRolledBack') : t('shifts.closeRollbackFailed')}`,
+        description: outcome.step === "network" ? t('shifts.closeFailedNetwork') : t('shifts.closeFailedNothingSaved'),
         variant: "destructive",
       });
       await fetchData();
