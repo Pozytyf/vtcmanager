@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { PageSEO } from "@/components/PageSEO";
 import { generateInvoicePDF, generateInvoiceNumber, type InvoiceItem } from "@/lib/invoiceUtils";
+import { computeInvoiceTotals, DEFAULT_CI_TAX_RATE, formatFcfa, lineTotal } from "@/lib/invoiceTotals";
 
 interface Invoice {
   id: string;
@@ -25,7 +26,8 @@ interface Invoice {
   client_address: string | null;
   client_email: string | null;
   client_phone: string | null;
-  client_siret: string | null;
+  client_rccm: string | null;
+  client_ncc: string | null;
   issue_date: string;
   due_date: string | null;
   items: InvoiceItem[];
@@ -39,6 +41,20 @@ interface Invoice {
 
 const emptyItem: InvoiceItem = { description: "", quantity: 1, unit_price: 0, total: 0 };
 
+const emptyForm = () => ({
+  client_name: "",
+  client_address: "",
+  client_email: "",
+  client_phone: "",
+  client_rccm: "",
+  client_ncc: "",
+  issue_date: format(new Date(), "yyyy-MM-dd"),
+  due_date: "",
+  tax_rate: String(DEFAULT_CI_TAX_RATE),
+  notes: "",
+  status: "draft",
+});
+
 const Invoices = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -49,44 +65,27 @@ const Invoices = () => {
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [items, setItems] = useState<InvoiceItem[]>([{ ...emptyItem }]);
-  const [formData, setFormData] = useState({
-    client_name: "",
-    client_address: "",
-    client_email: "",
-    client_phone: "",
-    client_siret: "",
-    issue_date: format(new Date(), "yyyy-MM-dd"),
-    due_date: "",
-    tax_rate: "20",
-    notes: "",
-    status: "draft",
-  });
+  const [formData, setFormData] = useState(emptyForm);
 
   useEffect(() => {
     if (user) fetchInvoices();
   }, [user]);
 
   const fetchInvoices = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("invoices")
       .select("*")
       .eq("user_id", user?.id)
       .order("created_at", { ascending: false });
-    setInvoices((data as any) || []);
+    if (error) toast({ title: t('common.error'), description: error.message, variant: "destructive" });
+    setInvoices((data as unknown as Invoice[]) || []);
     setLoading(false);
   };
 
-  const calculateTotals = (currentItems: InvoiceItem[], taxRate: number) => {
-    const subtotal = currentItems.reduce((sum, item) => sum + item.total, 0);
-    const tax_amount = subtotal * (taxRate / 100);
-    return { subtotal, tax_amount, total: subtotal + tax_amount };
-  };
-
   const updateItem = (index: number, field: keyof InvoiceItem, value: string | number) => {
-    const newItems = [...items];
-    (newItems[index] as any)[field] = value;
+    const newItems = items.map((item, i) => (i === index ? { ...item, [field]: value } : item));
     if (field === "quantity" || field === "unit_price") {
-      newItems[index].total = Number(newItems[index].quantity) * Number(newItems[index].unit_price);
+      newItems[index].total = lineTotal(newItems[index]);
     }
     setItems(newItems);
   };
@@ -96,7 +95,8 @@ const Invoices = () => {
     if (!user) return;
 
     const taxRate = parseFloat(formData.tax_rate) || 0;
-    const totals = calculateTotals(items, taxRate);
+    const cleanItems = items.map((item) => ({ ...item, total: lineTotal(item) }));
+    const totals = computeInvoiceTotals(cleanItems, taxRate);
 
     const invoiceData = {
       user_id: user.id,
@@ -105,10 +105,11 @@ const Invoices = () => {
       client_address: formData.client_address || null,
       client_email: formData.client_email || null,
       client_phone: formData.client_phone || null,
-      client_siret: formData.client_siret || null,
+      client_rccm: formData.client_rccm.trim() || null,
+      client_ncc: formData.client_ncc.trim() || null,
       issue_date: formData.issue_date,
       due_date: formData.due_date || null,
-      items: items as any,
+      items: cleanItems as unknown as Json,
       subtotal: totals.subtotal,
       tax_rate: taxRate,
       tax_amount: totals.tax_amount,
@@ -140,8 +141,12 @@ const Invoices = () => {
 
   const handleDelete = async () => {
     if (!deleteId) return;
-    await supabase.from("invoices").delete().eq("id", deleteId);
-    toast({ title: t('common.success'), description: t('invoices.invoiceDeleted') });
+    const { error } = await supabase.from("invoices").delete().eq("id", deleteId);
+    if (error) {
+      toast({ title: t('common.error'), description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: t('common.success'), description: t('invoices.invoiceDeleted') });
+    }
     fetchInvoices();
     setDeleteId(null);
   };
@@ -153,7 +158,8 @@ const Invoices = () => {
       client_address: invoice.client_address || "",
       client_email: invoice.client_email || "",
       client_phone: invoice.client_phone || "",
-      client_siret: invoice.client_siret || "",
+      client_rccm: invoice.client_rccm || "",
+      client_ncc: invoice.client_ncc || "",
       issue_date: invoice.issue_date,
       due_date: invoice.due_date || "",
       tax_rate: String(invoice.tax_rate),
@@ -168,18 +174,7 @@ const Invoices = () => {
     setDialogOpen(false);
     setEditingInvoice(null);
     setItems([{ ...emptyItem }]);
-    setFormData({
-      client_name: "",
-      client_address: "",
-      client_email: "",
-      client_phone: "",
-      client_siret: "",
-      issue_date: format(new Date(), "yyyy-MM-dd"),
-      due_date: "",
-      tax_rate: "20",
-      notes: "",
-      status: "draft",
-    });
+    setFormData(emptyForm());
   };
 
   const handleDownloadPDF = (invoice: Invoice) => {
@@ -189,14 +184,15 @@ const Invoices = () => {
       client_address: invoice.client_address || undefined,
       client_email: invoice.client_email || undefined,
       client_phone: invoice.client_phone || undefined,
-      client_siret: invoice.client_siret || undefined,
+      client_rccm: invoice.client_rccm || undefined,
+      client_ncc: invoice.client_ncc || undefined,
       issue_date: invoice.issue_date,
       due_date: invoice.due_date || undefined,
       items: invoice.items,
-      subtotal: invoice.subtotal,
-      tax_rate: invoice.tax_rate,
-      tax_amount: invoice.tax_amount,
-      total: invoice.total,
+      subtotal: Number(invoice.subtotal),
+      tax_rate: Number(invoice.tax_rate),
+      tax_amount: Number(invoice.tax_amount),
+      total: Number(invoice.total),
       notes: invoice.notes || undefined,
     });
   };
@@ -217,7 +213,7 @@ const Invoices = () => {
     return <Badge variant={variants[status] || "secondary"}>{labels[status] || status}</Badge>;
   };
 
-  const totals = calculateTotals(items, parseFloat(formData.tax_rate) || 0);
+  const totals = computeInvoiceTotals(items, parseFloat(formData.tax_rate) || 0);
   const totalRevenue = invoices.filter(i => i.status === "paid").reduce((sum, i) => sum + Number(i.total), 0);
 
   if (loading) {
@@ -266,8 +262,12 @@ const Invoices = () => {
                   <Input value={formData.client_phone} onChange={(e) => setFormData({ ...formData, client_phone: e.target.value })} />
                 </div>
                 <div className="space-y-2">
-                  <Label>SIRET</Label>
-                  <Input value={formData.client_siret} onChange={(e) => setFormData({ ...formData, client_siret: e.target.value })} />
+                  <Label>{t('invoices.clientRccm')}</Label>
+                  <Input placeholder="CI-ABJ-2024-B-12345" value={formData.client_rccm} onChange={(e) => setFormData({ ...formData, client_rccm: e.target.value })} maxLength={50} />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label>{t('invoices.clientNcc')}</Label>
+                  <Input placeholder="1234567 A" value={formData.client_ncc} onChange={(e) => setFormData({ ...formData, client_ncc: e.target.value })} maxLength={30} />
                 </div>
               </div>
               <div className="space-y-2">
@@ -312,11 +312,11 @@ const Invoices = () => {
                     </div>
                     <div className="col-span-2">
                       {idx === 0 && <Label className="text-xs">{t('invoices.unitPrice')}</Label>}
-                      <Input type="number" step="0.01" value={item.unit_price} onChange={(e) => updateItem(idx, "unit_price", parseFloat(e.target.value) || 0)} />
+                      <Input type="number" step="1" min={0} value={item.unit_price} onChange={(e) => updateItem(idx, "unit_price", Math.max(0, Math.round(parseFloat(e.target.value) || 0)))} />
                     </div>
                     <div className="col-span-2">
                       {idx === 0 && <Label className="text-xs">{t('common.total')}</Label>}
-                      <Input value={item.total.toFixed(2)} disabled className="bg-muted" />
+                      <Input value={formatFcfa(item.total)} disabled className="bg-muted" />
                     </div>
                     <div className="col-span-1">
                       <Button type="button" variant="ghost" size="icon" onClick={() => setItems(items.filter((_, i) => i !== idx))} disabled={items.length === 1}>
@@ -337,9 +337,9 @@ const Invoices = () => {
                   <Input type="number" step="0.1" value={formData.tax_rate} onChange={(e) => setFormData({ ...formData, tax_rate: e.target.value })} />
                 </div>
                 <div className="space-y-1 text-right text-sm">
-                  <p>{t('invoices.subtotal')}: <span className="font-medium">{totals.subtotal.toFixed(2)} €</span></p>
-                  <p>{t('invoices.tax')}: <span className="font-medium">{totals.tax_amount.toFixed(2)} €</span></p>
-                  <p className="text-lg font-bold text-primary">{t('common.total')}: {totals.total.toFixed(2)} €</p>
+                  <p>{t('invoices.subtotal')}: <span className="font-medium">{formatFcfa(totals.subtotal)}</span></p>
+                  <p>{t('invoices.tax')}: <span className="font-medium">{formatFcfa(totals.tax_amount)}</span></p>
+                  <p className="text-lg font-bold text-primary">{t('common.total')}: {formatFcfa(totals.total)}</p>
                 </div>
               </div>
 
@@ -371,7 +371,7 @@ const Invoices = () => {
             <CardTitle className="text-sm font-medium text-muted-foreground">{t('invoices.paidRevenue')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-accent">{totalRevenue.toFixed(2)} €</div>
+            <div className="text-2xl font-bold text-accent">{formatFcfa(totalRevenue)}</div>
           </CardContent>
         </Card>
         <Card>
@@ -407,7 +407,7 @@ const Invoices = () => {
                       <TableCell className="font-mono text-sm">{invoice.invoice_number}</TableCell>
                       <TableCell>{invoice.client_name}</TableCell>
                       <TableCell>{format(new Date(invoice.issue_date), "dd/MM/yyyy")}</TableCell>
-                      <TableCell className="text-right font-medium">{Number(invoice.total).toFixed(2)} €</TableCell>
+                      <TableCell className="text-right font-medium">{formatFcfa(Number(invoice.total))}</TableCell>
                       <TableCell>{getStatusBadge(invoice.status)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
