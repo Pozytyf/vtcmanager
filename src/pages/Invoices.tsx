@@ -18,6 +18,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { PageSEO } from "@/components/PageSEO";
 import { generateInvoicePDF, generateInvoiceNumber, type InvoiceItem } from "@/lib/invoiceUtils";
 import { computeInvoiceTotals, DEFAULT_CI_TAX_RATE, formatFcfa, lineTotal } from "@/lib/invoiceTotals";
+import type { Json } from "@/integrations/supabase/types";
 
 interface Invoice {
   id: string;
