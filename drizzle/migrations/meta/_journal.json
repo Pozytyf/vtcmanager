@@ -8,6 +8,20 @@
       "when": 1793372231143,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793533088245,
+      "tag": "0001_atomic_shift_closure_recurring_expenses_ci_invoices",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793533096313,
+      "tag": "0002_schedule_recurring_expenses",
+      "breakpoints": true
     }
   ]
 }

@@ -132,6 +132,8 @@ export type Database = {
           date: string
           description: string | null
           id: string
+          recurring_expense_id: string | null
+          shift_id: string | null
           user_id: string
           vehicle_id: string | null
         }
@@ -142,6 +144,8 @@ export type Database = {
           date: string
           description?: string | null
           id?: string
+          recurring_expense_id?: string | null
+          shift_id?: string | null
           user_id: string
           vehicle_id?: string | null
         }
@@ -152,10 +156,26 @@ export type Database = {
           date?: string
           description?: string | null
           id?: string
+          recurring_expense_id?: string | null
+          shift_id?: string | null
           user_id?: string
           vehicle_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "expenses_recurring_expense_id_fkey"
+            columns: ["recurring_expense_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "expenses_vehicle_id_fkey"
             columns: ["vehicle_id"]
@@ -173,6 +193,7 @@ export type Database = {
           id: string
           notes: string | null
           payment_method: string
+          shift_id: string | null
           user_id: string
           vehicle_id: string | null
         }
@@ -183,6 +204,7 @@ export type Database = {
           id?: string
           notes?: string | null
           payment_method: string
+          shift_id?: string | null
           user_id: string
           vehicle_id?: string | null
         }
@@ -193,10 +215,18 @@ export type Database = {
           id?: string
           notes?: string | null
           payment_method?: string
+          shift_id?: string | null
           user_id?: string
           vehicle_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "incomes_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "incomes_vehicle_id_fkey"
             columns: ["vehicle_id"]
@@ -211,7 +241,9 @@ export type Database = {
           client_address: string | null
           client_email: string | null
           client_name: string
+          client_ncc: string | null
           client_phone: string | null
+          client_rccm: string | null
           client_siret: string | null
           created_at: string
           due_date: string | null
@@ -232,7 +264,9 @@ export type Database = {
           client_address?: string | null
           client_email?: string | null
           client_name: string
+          client_ncc?: string | null
           client_phone?: string | null
+          client_rccm?: string | null
           client_siret?: string | null
           created_at?: string
           due_date?: string | null
@@ -253,7 +287,9 @@ export type Database = {
           client_address?: string | null
           client_email?: string | null
           client_name?: string
+          client_ncc?: string | null
           client_phone?: string | null
+          client_rccm?: string | null
           client_siret?: string | null
           created_at?: string
           due_date?: string | null
@@ -351,6 +387,68 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      recurring_expenses: {
+        Row: {
+          active: boolean
+          amount: number
+          category: string
+          created_at: string
+          description: string | null
+          end_date: string | null
+          frequency: string
+          id: string
+          next_due_date: string
+          occurrences_count: number
+          skip_before: string | null
+          start_date: string
+          updated_at: string
+          user_id: string
+          vehicle_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          amount: number
+          category: string
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          frequency: string
+          id?: string
+          next_due_date?: string
+          occurrences_count?: number
+          skip_before?: string | null
+          start_date?: string
+          updated_at?: string
+          user_id: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          category?: string
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          frequency?: string
+          id?: string
+          next_due_date?: string
+          occurrences_count?: number
+          skip_before?: string | null
+          start_date?: string
+          updated_at?: string
+          user_id?: string
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_expenses_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shifts: {
         Row: {
@@ -539,12 +637,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      close_shift: {
+        Args: {
+          p_day: string
+          p_end_mileage: number
+          p_fuel: number
+          p_notes: string
+          p_revenue: number
+          p_shift_id: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      process_recurring_expenses: { Args: never; Returns: number }
+      recurring_due_date: {
+        Args: { p_frequency: string; p_index: number; p_start: string }
+        Returns: string
       }
     }
     Enums: {
