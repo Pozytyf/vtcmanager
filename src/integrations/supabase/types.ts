@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_runtime_config: {
+        Row: {
+          key: string
+          value: string
+        }
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           alert_days: number | null
@@ -361,6 +376,105 @@ export type Database = {
           },
         ]
       }
+      notification_log: {
+        Row: {
+          channel: string
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          ref_key: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          ref_key: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          ref_key?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          email_enabled: boolean
+          id: string
+          notification_email: string | null
+          notify_documents: boolean
+          notify_income: boolean
+          notify_inspection: boolean
+          notify_insurance: boolean
+          notify_oil_change: boolean
+          notify_payment_late: boolean
+          notify_payment_reminder: boolean
+          notify_recurring: boolean
+          payment_frequency: string
+          payment_weekday: number
+          recurring_reminder_days: number
+          updated_at: string
+          user_id: string
+          whatsapp_enabled: boolean
+          whatsapp_number: string | null
+        }
+        Insert: {
+          created_at?: string
+          email_enabled?: boolean
+          id?: string
+          notification_email?: string | null
+          notify_documents?: boolean
+          notify_income?: boolean
+          notify_inspection?: boolean
+          notify_insurance?: boolean
+          notify_oil_change?: boolean
+          notify_payment_late?: boolean
+          notify_payment_reminder?: boolean
+          notify_recurring?: boolean
+          payment_frequency?: string
+          payment_weekday?: number
+          recurring_reminder_days?: number
+          updated_at?: string
+          user_id: string
+          whatsapp_enabled?: boolean
+          whatsapp_number?: string | null
+        }
+        Update: {
+          created_at?: string
+          email_enabled?: boolean
+          id?: string
+          notification_email?: string | null
+          notify_documents?: boolean
+          notify_income?: boolean
+          notify_inspection?: boolean
+          notify_insurance?: boolean
+          notify_oil_change?: boolean
+          notify_payment_late?: boolean
+          notify_payment_reminder?: boolean
+          notify_recurring?: boolean
+          payment_frequency?: string
+          payment_weekday?: number
+          recurring_reminder_days?: number
+          updated_at?: string
+          user_id?: string
+          whatsapp_enabled?: boolean
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -637,6 +751,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      call_notification_function: { Args: { p_body: Json }; Returns: undefined }
       close_shift: {
         Args: {
           p_day: string
