@@ -18,3 +18,9 @@
 ## Nouvelles demandes (01/11)
 - [ ] Factures Côte d'Ivoire : FCFA au lieu de €, remplacer SIRET par RCCM / NCC (compte contribuable)
 - [ ] Dépenses récurrentes : enregistrement automatique des charges périodiques + coût mensuel prévu
+
+## Nouvelles demandes (02/11)
+- [ ] Rappels au tableau de bord : dépenses récurrentes à venir
+- [ ] Notifications WhatsApp (numéro par utilisateur, bouton Connecter) — envois actifs quand le numéro WhatsApp Business sera connecté
+- [ ] Notifications e-mail via le Gmail connecté
+- [ ] Types : recette enregistrée, rappel de versement, versement en retard, expiration documents, assurance J-7, visite J-7, vidange
