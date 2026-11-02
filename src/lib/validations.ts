@@ -98,9 +98,9 @@ export const driverSchema = z.object({
 });
 
 // Helper to get validation errors
-export const getValidationErrors = (result: z.SafeParseReturnType<any, any>): string[] => {
+export const getValidationErrors = (result: z.ZodSafeParseResult<unknown>): string[] => {
   if (result.success) return [];
-  return result.error.errors.map((e) => e.message);
+  return result.error.issues.map((e) => e.message);
 };
 
 // Logger that only logs in development
