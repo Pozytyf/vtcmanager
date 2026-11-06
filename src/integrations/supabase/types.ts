@@ -630,6 +630,78 @@ export type Database = {
           },
         ]
       }
+      subscription_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          months: number
+          plan: string
+          provider_payload: Json | null
+          status: string
+          transaction_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          months?: number
+          plan: string
+          provider_payload?: Json | null
+          status?: string
+          transaction_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          months?: number
+          plan?: string
+          provider_payload?: Json | null
+          status?: string
+          transaction_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          id: string
+          plan: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_alert_settings: {
         Row: {
           created_at: string
@@ -763,6 +835,7 @@ export type Database = {
         }
         Returns: Json
       }
+      effective_plan: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -770,6 +843,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      plan_vehicle_limit: { Args: { _plan: string }; Returns: number }
       process_recurring_expenses: { Args: never; Returns: number }
       recurring_due_date: {
         Args: { p_frequency: string; p_index: number; p_start: string }
