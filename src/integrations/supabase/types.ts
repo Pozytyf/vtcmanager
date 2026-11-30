@@ -759,6 +759,110 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicle_gps_imports: {
+        Row: {
+          content_hash: string
+          created_at: string
+          distance_km: number
+          ended_at: string
+          file_name: string
+          id: string
+          ignored_segments: number
+          mileage_added: number
+          point_count: number
+          source: string
+          started_at: string
+          user_id: string
+          vehicle_id: string
+        }
+        Insert: {
+          content_hash: string
+          created_at?: string
+          distance_km?: number
+          ended_at: string
+          file_name: string
+          id?: string
+          ignored_segments?: number
+          mileage_added?: number
+          point_count: number
+          source: string
+          started_at: string
+          user_id: string
+          vehicle_id: string
+        }
+        Update: {
+          content_hash?: string
+          created_at?: string
+          distance_km?: number
+          ended_at?: string
+          file_name?: string
+          id?: string
+          ignored_segments?: number
+          mileage_added?: number
+          point_count?: number
+          source?: string
+          started_at?: string
+          user_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_gps_imports_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_gps_points: {
+        Row: {
+          created_at: string
+          id: string
+          import_id: string
+          latitude: number
+          longitude: number
+          recorded_at: string
+          user_id: string
+          vehicle_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          import_id: string
+          latitude: number
+          longitude: number
+          recorded_at: string
+          user_id: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          import_id?: string
+          latitude?: number
+          longitude?: number
+          recorded_at?: string
+          user_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_gps_points_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_gps_imports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_gps_points_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vehicles: {
         Row: {
           assigned_driver_id: string | null
@@ -842,6 +946,17 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      import_vehicle_gps_history: {
+        Args: {
+          p_content_hash: string
+          p_file_name: string
+          p_points: Json
+          p_source: string
+          p_update_mileage: boolean
+          p_vehicle_id: string
+        }
+        Returns: Json
       }
       plan_vehicle_limit: { Args: { _plan: string }; Returns: number }
       process_recurring_expenses: { Args: never; Returns: number }

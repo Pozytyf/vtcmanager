@@ -15,6 +15,7 @@ import Expenses from "./pages/Expenses";
 import Vehicle from "./pages/Vehicle";
 import Drivers from "./pages/Drivers";
 import VehicleStats from "./pages/VehicleStats";
+import VehicleGps from "./pages/VehicleGps";
 import Maintenance from "./pages/Maintenance";
 import Shifts from "./pages/Shifts";
 import MyStats from "./pages/MyStats";
@@ -86,6 +87,16 @@ const App = () => (
                 <ProtectedRoute>
                   <Layout>
                     <VehicleStats />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/vehicle/:vehicleId/gps"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <VehicleGps />
                   </Layout>
                 </ProtectedRoute>
               }

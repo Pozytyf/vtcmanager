@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Car, AlertCircle, CheckCircle, Plus, Pencil, Trash2 } from "lucide-react";
+import { Car, AlertCircle, CheckCircle, Plus, Pencil, Trash2, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import {
@@ -315,9 +315,15 @@ const Vehicle = () => {
                     </div>
                   )}
                 </div>
-                <Button className="w-full mt-4" variant="outline" onClick={() => navigate(`/vehicle/${vehicle.id}/stats`)}>
-                  {t('vehicles.viewStats')}
-                </Button>
+                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <Button className="w-full" variant="outline" onClick={() => navigate(`/vehicle/${vehicle.id}/stats`)}>
+                    {t('vehicles.viewStats')}
+                  </Button>
+                  <Button className="w-full" variant="outline" onClick={() => navigate(`/vehicle/${vehicle.id}/gps`)}>
+                    <MapPin className="mr-2 h-4 w-4" />
+                    {t('vehicles.gpsHistory')}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
