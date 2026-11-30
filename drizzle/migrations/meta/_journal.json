@@ -43,6 +43,27 @@
       "when": 1796031697160,
       "tag": "0005_vehicle_gps_history",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796032207629,
+      "tag": "0006_create_teltonika_device_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796032235171,
+      "tag": "0007_support_continuous_teltonika_distances",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796032246560,
+      "tag": "0008_manage_teltonika_device_links",
+      "breakpoints": true
     }
   ]
 }

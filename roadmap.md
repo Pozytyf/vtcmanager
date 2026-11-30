@@ -27,4 +27,4 @@
 
 ## Nouvelles demandes (30/11)
 - [x] Historique GPS : import CSV/GPX, calcul des distances, kilométrage et alertes d'entretien
-- [ ] Connexion automatique à un boîtier GPS — bloqué jusqu'au choix du fournisseur et de ses accès API
+- [ ] Teltonika FMB150 : association IMEI/véhicule, passerelle de réception et calcul continu des distances — le transport TCP ou la plateforme existante reste à préciser

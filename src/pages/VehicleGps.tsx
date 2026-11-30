@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, FileUp, Gauge, MapPin, Navigation, TriangleAlert, Wrench } from "lucide-react";
+import { ArrowLeft, FileUp, Gauge, MapPin, Navigation, Radio, Trash2, TriangleAlert, Wrench } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { analyzeGpsPoints, GpsParseError, parseGpsFile, type GpsAnalysis, type GpsPoint } from "@/lib/gps";
@@ -13,6 +13,17 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { PageSEO } from "@/components/PageSEO";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -37,6 +48,13 @@ interface GpsImport {
   created_at: string;
 }
 
+interface GpsDevice {
+  id: string;
+  imei: string;
+  is_active: boolean;
+  last_seen_at: string | null;
+}
+
 interface PendingImport {
   fileName: string;
   source: "csv" | "gpx";
@@ -58,6 +76,9 @@ const VehicleGps = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [vehicle, setVehicle] = useState<VehicleSummary | null>(null);
   const [imports, setImports] = useState<GpsImport[]>([]);
+  const [device, setDevice] = useState<GpsDevice | null>(null);
+  const [imei, setImei] = useState("");
+  const [savingDevice, setSavingDevice] = useState(false);
   const [pending, setPending] = useState<PendingImport | null>(null);
   const [updateMileage, setUpdateMileage] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -97,10 +118,24 @@ const VehicleGps = () => {
     setImports(data || []);
   }, [vehicleId, t, toast]);
 
+  const fetchDevice = useCallback(async () => {
+    if (!vehicleId) return;
+    const { data, error } = await supabase
+      .from("vehicle_gps_devices")
+      .select("id, imei, is_active, last_seen_at")
+      .eq("vehicle_id", vehicleId)
+      .maybeSingle();
+    if (error) {
+      toast({ title: t("common.error"), description: t("gps.loadError"), variant: "destructive" });
+      return;
+    }
+    setDevice(data);
+  }, [vehicleId, t, toast]);
+
   useEffect(() => {
     setLoading(true);
-    Promise.all([fetchVehicle(), fetchImports()]).finally(() => setLoading(false));
-  }, [fetchVehicle, fetchImports]);
+    Promise.all([fetchVehicle(), fetchImports(), fetchDevice()]).finally(() => setLoading(false));
+  }, [fetchVehicle, fetchImports, fetchDevice]);
 
   const parseErrorMessage = (error: unknown) => {
     if (error instanceof GpsParseError) return t(`gps.errors.${error.code}`);
@@ -177,6 +212,46 @@ const VehicleGps = () => {
     }
   };
 
+  const handleRegisterDevice = async () => {
+    if (!vehicleId) return;
+    const normalizedImei = imei.trim();
+    if (!/^\d{15}$/.test(normalizedImei)) {
+      toast({ title: t("common.error"), description: t("gps.invalidImei"), variant: "destructive" });
+      return;
+    }
+
+    setSavingDevice(true);
+    try {
+      const { error } = await supabase.rpc("register_teltonika_device", { p_vehicle_id: vehicleId, p_imei: normalizedImei });
+      if (error) {
+        const assigned = /imei_already_assigned|duplicate key/i.test(error.message);
+        throw new Error(assigned ? t("gps.imeiAssigned") : t("gps.trackerError"));
+      }
+      toast({ title: t("gps.trackerConnected"), description: t("gps.trackerConnectedSuccess") });
+      setImei("");
+      await fetchDevice();
+    } catch (error) {
+      toast({ title: t("common.error"), description: error instanceof Error ? error.message : t("gps.trackerError"), variant: "destructive" });
+    } finally {
+      setSavingDevice(false);
+    }
+  };
+
+  const handleUnregisterDevice = async () => {
+    if (!vehicleId) return;
+    setSavingDevice(true);
+    try {
+      const { error } = await supabase.rpc("unregister_teltonika_device", { p_vehicle_id: vehicleId });
+      if (error) throw new Error(t("gps.trackerError"));
+      toast({ title: t("gps.trackerDisconnected") });
+      setDevice(null);
+    } catch (error) {
+      toast({ title: t("common.error"), description: error instanceof Error ? error.message : t("gps.trackerError"), variant: "destructive" });
+    } finally {
+      setSavingDevice(false);
+    }
+  };
+
   if (loading) {
     return <div className="flex min-h-[400px] items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>;
   }
@@ -234,6 +309,51 @@ const VehicleGps = () => {
       )}
 
       <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Radio className="h-5 w-5 text-primary" />{t("gps.trackerTitle")}</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">{t("gps.trackerDescription")}</p>
+          {device ? (
+            <div className="flex flex-col justify-between gap-4 rounded-lg border bg-muted/40 p-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-medium">{t("gps.trackerConnected")}</p>
+                <p className="text-sm text-muted-foreground">IMEI : {device.imei}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {device.last_seen_at ? t("gps.lastSeen", { date: dateFormat.format(new Date(device.last_seen_at)) }) : t("gps.trackerWaiting")}
+                </p>
+              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" className="text-destructive" disabled={savingDevice}><Trash2 className="mr-2 h-4 w-4" />{t("gps.disconnectTracker")}</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t("gps.disconnectTitle")}</AlertDialogTitle>
+                    <AlertDialogDescription>{t("gps.disconnectDescription")}</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t("gps.cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleUnregisterDevice}>{t("gps.confirmDisconnect")}</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="tracker-imei">{t("gps.imeiLabel")}</Label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input id="tracker-imei" value={imei} onChange={(event) => setImei(event.target.value.replace(/\D/g, "").slice(0, 15))} inputMode="numeric" autoComplete="off" maxLength={15} placeholder="864504062123456" aria-describedby="tracker-imei-help" disabled={savingDevice} />
+                  <Button onClick={handleRegisterDevice} disabled={savingDevice} className="shrink-0"><Radio className="mr-2 h-4 w-4" />{savingDevice ? t("gps.connectingTracker") : t("gps.connectTracker")}</Button>
+                </div>
+                <p id="tracker-imei-help" className="text-xs text-muted-foreground">{t("gps.imeiHelp")}</p>
+              </div>
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">{t("gps.trackerSetup")}</p>
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader><CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5" />{t("gps.importTitle")}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">{t("gps.importDescription")}</p>
@@ -273,7 +393,7 @@ const VehicleGps = () => {
               <TableHeader><TableRow><TableHead>{t("gps.file")}</TableHead><TableHead>{t("gps.period")}</TableHead><TableHead>{t("gps.positions")}</TableHead><TableHead className="text-right">{t("gps.distance")}</TableHead><TableHead className="text-right">{t("gps.mileageAdded")}</TableHead><TableHead className="text-right">{t("gps.anomalies")}</TableHead></TableRow></TableHeader>
               <TableBody>{imports.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell className="max-w-[180px]"><span className="block truncate font-medium">{item.file_name}</span><span className="text-xs uppercase text-muted-foreground">{item.source}</span></TableCell>
+                  <TableCell className="max-w-[180px]"><span className="block truncate font-medium">{item.file_name}</span><span className="text-xs uppercase text-muted-foreground">{item.source === "teltonika_fmb150" ? "FMB150" : item.source}</span></TableCell>
                   <TableCell className="min-w-[220px] text-xs">{dateFormat.format(new Date(item.started_at))}<br /><span className="text-muted-foreground">{dateFormat.format(new Date(item.ended_at))}</span></TableCell>
                   <TableCell>{item.point_count}</TableCell>
                   <TableCell className="text-right font-medium">{numberFormat.format(Number(item.distance_km))} km</TableCell>

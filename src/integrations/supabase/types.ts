@@ -759,6 +759,59 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicle_gps_devices: {
+        Row: {
+          created_at: string
+          distance_remainder_km: number
+          id: string
+          imei: string
+          is_active: boolean
+          last_latitude: number | null
+          last_longitude: number | null
+          last_seen_at: string | null
+          provider: string
+          updated_at: string
+          user_id: string
+          vehicle_id: string
+        }
+        Insert: {
+          created_at?: string
+          distance_remainder_km?: number
+          id?: string
+          imei: string
+          is_active?: boolean
+          last_latitude?: number | null
+          last_longitude?: number | null
+          last_seen_at?: string | null
+          provider?: string
+          updated_at?: string
+          user_id: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          distance_remainder_km?: number
+          id?: string
+          imei?: string
+          is_active?: boolean
+          last_latitude?: number | null
+          last_longitude?: number | null
+          last_seen_at?: string | null
+          provider?: string
+          updated_at?: string
+          user_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_gps_devices_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: true
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vehicle_gps_imports: {
         Row: {
           content_hash: string
@@ -963,6 +1016,14 @@ export type Database = {
       recurring_due_date: {
         Args: { p_frequency: string; p_index: number; p_start: string }
         Returns: string
+      }
+      register_teltonika_device: {
+        Args: { p_imei: string; p_vehicle_id: string }
+        Returns: Json
+      }
+      unregister_teltonika_device: {
+        Args: { p_vehicle_id: string }
+        Returns: Json
       }
     }
     Enums: {
