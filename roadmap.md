@@ -26,5 +26,5 @@
 - [ ] Types : recette enregistrée, rappel de versement, versement en retard, expiration documents, assurance J-7, visite J-7, vidange
 
 ## Nouvelles demandes (30/11)
-- [ ] Historique GPS : import CSV/GPX, calcul des distances, kilométrage et alertes d'entretien
+- [x] Historique GPS : import CSV/GPX, calcul des distances, kilométrage et alertes d'entretien
 - [ ] Connexion automatique à un boîtier GPS — bloqué jusqu'au choix du fournisseur et de ses accès API
