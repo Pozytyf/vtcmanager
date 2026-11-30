@@ -323,7 +323,7 @@ const VehicleGps = () => {
               </div>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" className="text-destructive" disabled={savingDevice}><Trash2 className="mr-2 h-4 w-4" />{t("gps.disconnectTracker")}</Button>
+                  <Button variant="destructive" disabled={savingDevice}><Trash2 className="mr-2 h-4 w-4" />{t("gps.disconnectTracker")}</Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>

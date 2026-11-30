@@ -27,4 +27,5 @@
 
 ## Nouvelles demandes (30/11)
 - [x] Historique GPS : import CSV/GPX, calcul des distances, kilométrage et alertes d'entretien
-- [ ] Teltonika FMB150 : association IMEI/véhicule, passerelle de réception et calcul continu des distances — le transport TCP ou la plateforme existante reste à préciser
+- [x] Teltonika FMB150 : association IMEI/véhicule, passerelle de réception et calcul continu des distances
+- [ ] Installation FMB150 : faire vérifier par l’installateur la SIM/APN, le serveur de réception TCP et la transmission HTTPS sécurisée
